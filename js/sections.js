@@ -312,14 +312,11 @@
   function validate(el) {
     let msg = '';
     if (el.id === 'fName') { if (!el.value.trim()) msg = '請告訴我們怎麼稱呼你'; }
-    else if (el.id === 'fEmail') {
-      if (!el.value.trim()) msg = '請輸入 Email';
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim())) msg = 'Email 格式好像不太對，例如 name@example.com';
-    } else if (el.id === 'fAgree') { if (!el.checked) msg = '請勾選這個項目才能送出'; }
+    else if (el.id === 'fAgree') { if (!el.checked) msg = '請勾選這個項目才能送出'; }
     setMsg(el, msg, el.id !== 'fAgree');
     return !msg;
   }
-  const required = ['fName', 'fEmail', 'fAgree'].map((id) => document.getElementById(id));
+  const required = ['fName', 'fAgree'].map((id) => document.getElementById(id));
   required.forEach((el) => {
     el.addEventListener('blur', () => { if (el.type === 'checkbox' || el.value) validate(el); });
     el.addEventListener('input', () => { if (el.classList.contains('is-invalid')) validate(el); });
