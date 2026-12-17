@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JOJO 的奇妙冒險 粉絲站｜六部曲・替身測驗・JOJO World 地圖</title>
+  <meta name="description" content="JOJO 的奇妙冒險（第 1–6 部）非官方粉絲站：認識歷代 JOJO、測測你的替身、查詢東京與大阪 THE★JOJO WORLD。">
+  <meta name="theme-color" content="#130b2b">
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- 字型（需要連網；沒連網會自動改用系統字型） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5（本機版）與 Leaflet 地圖 -->
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 圖示集（用 <use href="#i-xxx"> 取用） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-star" viewBox="0 0 100 100"><polygon points="50,4 62,37 97,38 69,59 80,93 50,73 20,93 31,59 3,38 38,37"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8.5V13l3 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- ================= 導覽列 ================= -->
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg navbar-jojo" aria-label="主選單">
+    <div class="container">
+      <a class="navbar-brand" href="#home" id="brand" aria-label="JOJO 粉絲站，回到頂端">
+        <svg class="ic brand-star" aria-hidden="true"><use href="#i-star"/></svg>
+        <span class="brand-main">JOJO</span>
+        <span class="brand-sub">奇妙冒險<br>FAN SITE</span>
+      </a>
+
+      <a class="btn btn-jojo btn-sm d-lg-none ms-auto me-2" href="#quiz">替身測驗</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navMenu"
+              aria-controls="navMenu" aria-label="開啟選單">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="offcanvas-lg offcanvas-end offcanvas-jojo" tabindex="-1" id="navMenu" aria-labelledby="navMenuLabel">
+        <div class="offcanvas-header">
+          <h2 class="offcanvas-title" id="navMenuLabel">選單 MENU</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#navMenu" aria-label="關閉選單"></button>
+        </div>
+        <div class="offcanvas-body ms-lg-auto">
+          <ul class="navbar-nav align-items-lg-center gap-lg-1" id="navLinks">
+            <li class="nav-item"><a class="nav-link" href="#parts">六部曲</a></li>
+            <li class="nav-item"><a class="nav-link" href="#characters">歷代 JOJO</a></li>
+            <li class="nav-item"><a class="nav-link" href="#quiz">替身測驗</a></li>
+            <li class="nav-item"><a class="nav-link" href="#map">JOJO World 地圖</a></li>
+            <li class="nav-item"><a class="nav-link" href="#faq">常見問題</a></li>
+            <li class="nav-item ms-lg-2 d-none d-lg-block"><a class="btn btn-jojo btn-sm" href="#quiz">測我的替身 <svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ================= 首頁 Hero ================= -->
+<section id="home" class="hero" aria-labelledby="heroTitle">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <span class="sfx sfx-a" aria-hidden="true">ゴゴゴゴゴ</span>
+  <span class="sfx sfx-b" aria-hidden="true">ドドドド</span>
+
+  <div class="container hero-inner">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-7 hero-copy">
+        <p class="kicker">FAN SITE <span>★ PARTS 1–6</span></p>
+        <h1 id="heroTitle" class="hero-title">
+          <span class="t-jojo">JOJO</span>
+          <span class="t-zh" lang="ja">ジョジョの奇妙な冒険</span>
+        </h1>
+        <p class="hero-lead">從 1880 年代的英國到 2011 年的佛羅里達，六位 JOJO、一代接一代，把「黃金精神」傳了下去。</p>
+        <div class="hero-cta">
+          <a class="btn btn-jojo btn-lg" href="#quiz">測測我的替身 <svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#parts">認識六部曲 <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul class="hero-stats" aria-label="網站內容">
+          <li><strong>6</strong><span>部曲</span></li>
+          <li><strong>6</strong><span>位 JOJO</span></li>
+          <li><strong>13</strong><span>種替身結果</span></li>
+          <li><strong>2</strong><span>座 JOJO World</span></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="splash" id="splash">
+          <div class="splash-frame">
+            <div class="splash-body">
+              <svg class="ring" viewBox="0 0 300 300" aria-hidden="true">
+                <defs><path id="ringPath" d="M150,150 m-120,0 a120,120 0 1,1 240,0 a120,120 0 1,1 -240,0"/></defs>
+                <text><textPath href="#ringPath" textLength="640" lengthAdjust="spacing">JOJO'S BIZARRE ADVENTURE ★ GOLDEN SPIRIT ★ I II III IV V VI ★</textPath></text>
+              </svg>
+              <button class="star-btn" id="starBtn" type="button" aria-label="大星星：試試看連續快速點擊">
+                <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-star"/></svg>
+              </button>
+              <!-- 想放自己的主視覺？把圖片存成 assets/img/hero.png 就會自動顯示 -->
+              <img class="splash-img" src="assets/img/hero.png" alt="" onerror="this.remove()" onload="this.closest('.splash').classList.add('has-img')">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 擬聲詞跑馬燈 -->
+<div class="sfx-bands" aria-hidden="true">
+  <div class="band band-gold"><div class="band-track">
+    <span>ORA ORA ORA ORA ★ ゴゴゴゴゴ ★ MUDA MUDA MUDA MUDA ★ ドドドド ★ DORA DORA DORA ★ やれやれだぜ ★ </span>
+    <span>ORA ORA ORA ORA ★ ゴゴゴゴゴ ★ MUDA MUDA MUDA MUDA ★ ドドドド ★ DORA DORA DORA ★ やれやれだぜ ★ </span>
+  </div></div>
+  <div class="band band-violet"><div class="band-track rev">
+    <span>STAND ★ HAMON ★ GOLDEN SPIRIT ★ JOESTAR ★ スタンド ★ 波紋 ★ 黄金の精神 ★ BIZARRE ★ ADVENTURE ★ </span>
+    <span>STAND ★ HAMON ★ GOLDEN SPIRIT ★ JOESTAR ★ スタンド ★ 波紋 ★ 黄金の精神 ★ BIZARRE ★ ADVENTURE ★ </span>
+  </div></div>
+</div>
+
+<!-- ================= 六部曲 ================= -->
+<section id="parts" class="section" aria-labelledby="partsTitle">
+  <span class="sfx sfx-sec" aria-hidden="true">ド ン !</span>
+  <div class="container">
+    <header class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">SIX PARTS</p>
+        <h2 id="partsTitle" class="sec-title">六部曲<small>從幻影血脈到石之海</small></h2>
+      </div>
+      <div class="form-check form-switch spoiler-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="spoilerSwitch" checked>
+        <label class="form-check-label" for="spoilerSwitch">防雷模式<span class="d-block small">隱藏反派與血脈關係</span></label>
+      </div>
+    </header>
+
+    <div class="part-tabs reveal" id="partTabs" role="tablist" aria-label="選擇部別"></div>
+    <div class="part-panel panel reveal" id="partPanel" role="tabpanel" tabindex="0"></div>
+    <div class="part-nav reveal">
+      <button class="btn btn-ghost" id="partPrev" type="button"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> 上一部</button>
+      <span class="part-hint" id="partHint">可使用鍵盤 ← → 切換</span>
+      <button class="btn btn-ghost" id="partNext" type="button">下一部 <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 歷代 JOJO ================= -->
+<section id="characters" class="section section-alt" aria-labelledby="charTitle">
+  <span class="sfx sfx-sec r" aria-hidden="true">ゴゴゴ</span>
+  <div class="container">
+    <header class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">THE JOESTARS</p>
+        <h2 id="charTitle" class="sec-title">歷代 JOJO<small>第 1–6 部的主角們</small></h2>
+      </div>
+      <div class="chips" id="charFilter" role="radiogroup" aria-label="依力量類型篩選">
+        <button type="button" class="chip is-on" role="radio" aria-checked="true" data-filter="all">全部</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-filter="波紋">波紋</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-filter="替身">替身</button>
+      </div>
+    </header>
+    <p class="visually-hidden" id="charCount" aria-live="polite"></p>
+    <div class="row g-4" id="charGrid"></div>
+
+    <div class="family panel reveal" aria-labelledby="familyTitle">
+      <h3 id="familyTitle" class="family-title">血脈關係 <small>點名字可以跳到角色卡</small></h3>
+      <div class="fam-gate is-locked" id="famGate">
+        <ul class="family-list" id="familyList"></ul>
+        <button type="button" class="fam-cover" id="famCover">含劇透・點一下顯示血脈關係 <small>（也可關閉上方「防雷模式」）</small></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 替身測驗 ================= -->
+<section id="quiz" class="section section-quiz" aria-labelledby="quizTitle">
+  <button type="button" class="egg-arrow" id="eggArrow" aria-label="一支閃閃發光的箭矢"><img src="assets/img/eggs/arrow.png" alt="" draggable="false"></button>
+  <span class="sfx sfx-sec" aria-hidden="true">ズギュウウン</span>
+  <div class="container">
+    <header class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">STAND QUIZ</p>
+        <h2 id="quizTitle" class="sec-title">你的替身是？<small>8 題・約 1 分鐘</small></h2>
+      </div>
+    </header>
+    <div class="quiz-card panel reveal" id="quizCard" aria-live="polite"></div>
+    <p class="quiz-note">結果收錄第 3–6 部主角團與主要反派的 13 個替身。這是娛樂性質的粉絲測驗，不代表原作設定。</p>
+  </div>
+</section>
+
+<!-- ================= 地圖 ================= -->
+<section id="map" class="section" aria-labelledby="mapTitle">
+  <span class="sfx sfx-sec r" aria-hidden="true">ド！</span>
+  <div class="container">
+    <header class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">PILGRIMAGE</p>
+        <h2 id="mapTitle" class="sec-title">THE★JOJO WORLD<small>東京 × 大阪 常設體驗店</small></h2>
+      </div>
+      <div class="chips" id="cityTabs" role="group" aria-label="選擇城市"></div>
+    </header>
+    <div class="row g-4">
+      <div class="col-lg-7 reveal">
+        <div class="map-wrap" id="mapWrap">
+          <div id="mapLock" hidden></div><div id="mapFallback" hidden></div>
+        </div>
+        <p class="map-note">資料整理自 BANDAI NAMCO Amusement 官方頁面；入場資訊、營業時間與體驗項目可能調整，出發前請再確認官方公告。</p>
+      </div>
+      <div class="col-lg-5 reveal">
+        <div class="place-card panel" id="placeCard" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" class="section section-alt" aria-labelledby="faqTitle">
+  <button type="button" class="egg-iggy" id="eggIggy" aria-label="一隻看起來很不爽的狗"><img src="assets/img/eggs/iggy.png" alt="" draggable="false"></button>
+  <div class="container faq-wrap">
+    <header class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">Q &amp; A</p>
+        <h2 id="faqTitle" class="sec-title">常見問題<small>新手入坑指南</small></h2>
+      </div>
+    </header>
+    <div class="accordion accordion-jojo reveal" id="faqAcc">
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1" aria-expanded="true" aria-controls="f1">沒看過原作，要從哪一部開始？</button></h3>
+        <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body">建議從第 1 部依序看，可以完整感受血脈的傳承，或是從替身開始登場的第 3 部開始看也很適合。不過每一部的主角、舞台和故事都不同，所以從哪一部開始都可以。</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2" aria-expanded="false" aria-controls="f2">什麼是「替身」？</button></h3>
+        <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">替身（Stand）是從第 3 部開始登場的能力，是使用者精神力量的具現化，通常只有替身使者看得見。每個替身的外型和能力都不一樣，也反映出使用者的個性。</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3" aria-expanded="false" aria-controls="f3">「波紋」和「替身」有什麼不同？</button></h3>
+        <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">波紋是第 1、2 部的主要能力，透過特殊的呼吸法產生像陽光一樣的能量。替身則是第 3 部之後的主力，用具現化的「另一個自己」來戰鬥。</div></div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f5" aria-expanded="false" aria-controls="f5">為什麼這個網站只介紹第 1–6 部？</button></h3>
+        <div id="f5" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">因為網站作者還沒有看完第 7、8、9 部。等作者看完之後，也許會再擴充！</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 粉絲問卷 ================= -->
+<section id="contact" class="section section-form" aria-labelledby="contactTitle">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5 reveal">
+        <p class="sec-kicker">STAY TUNED</p>
+        <h2 id="contactTitle" class="sec-title">說說你的<br>JOJO<small>粉絲小問卷</small></h2>
+        <p class="form-lead">留下你的喜好，讓我們更認識你。</p>
+      </div>
+      <div class="col-lg-7 reveal">
+        <div class="form-panel panel" id="formPanel">
+          <form id="surveyForm" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="fName" class="form-label">稱呼 <span class="req">*</span></label>
+                <input type="text" class="form-control" id="fName" name="name" maxlength="20" autocomplete="nickname" required aria-describedby="fNameMsg">
+                <div class="field-msg" id="fNameMsg" aria-live="polite"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="fEmail" class="form-label">Email <span class="req">*</span></label>
+                <input type="email" class="form-control" id="fEmail" name="email" autocomplete="email" inputmode="email" required aria-describedby="fEmailMsg">
+                <div class="field-msg" id="fEmailMsg" aria-live="polite"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="fPart" class="form-label">最喜歡的一部</label>
+                <select class="form-select" id="fPart" name="part"><option value="">請選擇</option></select>
+              </div>
+              <div class="col-md-6">
+                <label for="fStand" class="form-label">最喜歡的替身</label>
+                <input type="text" class="form-control" id="fStand" name="stand" list="standList" maxlength="20" placeholder="可以直接輸入或從清單選">
+                <datalist id="standList"></datalist>
+              </div>
+              <div class="col-12">
+                <fieldset>
+                  <legend class="form-label">你是哪一種粉絲？</legend>
+                  <div class="chips" id="fanType" role="radiogroup" aria-label="粉絲類型"></div>
+                </fieldset>
+              </div>
+              <div class="col-12">
+                <label for="fMsg" class="form-label">想對我們說的話 <span class="counter" id="fCount">0 / 200</span></label>
+                <textarea class="form-control" id="fMsg" name="message" rows="3" maxlength="200"></textarea>
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="fAgree" required aria-describedby="fAgreeMsg">
+                  <label class="form-check-label" for="fAgree">我確認以上內容無誤</label>
+                </div>
+                <div class="field-msg" id="fAgreeMsg" aria-live="polite"></div>
+              </div>
+              <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                <button type="submit" class="btn btn-jojo btn-lg" id="fSubmit"><span class="label">送出問卷</span> <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                <span class="form-status" id="formStatus" role="status"></span>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= 頁尾 ================= -->
+<footer class="site-footer">
+  <div class="zip" id="zip">
+    <div class="zip-stage" id="zipStage">
+      <img class="zip-img" src="assets/img/eggs/zipper-bucci.png" alt="" onerror="this.remove()">
+      <svg class="zip-cover" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon id="zpL" class="zp-fill" points="0,0 50,0 50,100 0,100"/>
+        <polygon id="zpR" class="zp-fill" points="100,0 50,0 50,100 100,100"/>
+        <polyline id="zeL" class="zp-teeth" points="50,0 50,100"/>
+        <polyline id="zeR" class="zp-teeth zp-teeth2" points="50,0 50,100"/>
+      </svg>
+      <button type="button" class="zip-pull" id="zipPull" aria-label="拉鍊的拉頭，拉拉看"><i></i></button>
+      <span class="zip-say" aria-hidden="true">アリーヴェデルチ！</span>
+    </div>
+  </div>
+  <div class="container">
+  </div>
+</footer>
+
+<!-- ================= 浮動元件與彩蛋層 ================= -->
+<div class="tbc" id="tbc" aria-hidden="true"><img src="assets/img/eggs/tbc.png" alt=""></div>
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+<div class="float-left">
+  <button type="button" class="fab" id="timeBtn" aria-label="時間暫停（彩蛋）" title="ザ・ワールド！（T）"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></button>
+  <button type="button" class="fab fab-book" id="eggBtn" aria-label="彩蛋圖鑑" aria-controls="eggBook" data-bs-toggle="offcanvas" data-bs-target="#eggBook" title="彩蛋圖鑑"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="egg-count" id="eggCount">0/10</span></button>
+</div>
+<button type="button" class="fab fab-top" id="toTop" aria-label="回到頁面頂端" hidden><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+
+<div class="harvest-layer" id="harvestLayer" aria-hidden="true"><div class="coin" id="coin">★</div></div>
+<div class="barrage" id="barrage" aria-hidden="true"></div>
+<div class="timestop" id="timestop" aria-hidden="true">
+  <div class="ts-flash"></div>
+  <div class="ts-text"><span class="ts-jp">ザ・ワールド！</span><span class="ts-sub">時よ止まれ</span><span class="ts-count" id="tsCount"></span></div>
+</div>
+
+<!-- 彩蛋圖鑑 -->
+<div class="offcanvas offcanvas-end offcanvas-jojo" tabindex="-1" id="eggBook" aria-labelledby="eggBookTitle">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title" id="eggBookTitle">彩蛋圖鑑 <small id="eggBookCount"></small></h2>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="關閉圖鑑"></button>
+  </div>
+  <div class="offcanvas-body">
+    <p class="small text-muted-jojo">網站裡藏了幾個只有粉絲看得懂的小彩蛋。找到之後，提示會變成名稱。</p>
+    <ul class="egg-list" id="eggList"></ul>
+    <button type="button" class="btn btn-ghost btn-sm mt-3" id="eggReset">重設圖鑑</button>
+  </div>
+</div>
+
+<!-- 角色詳細資料 -->
+<div class="modal fade" id="charModal" tabindex="-1" aria-labelledby="charModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content modal-jojo" id="charModalContent"></div>
+  </div>
+</div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/sections.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/map.js"></script>
+<script src="js/eggs.js"></script>
+</body>
+</html>
