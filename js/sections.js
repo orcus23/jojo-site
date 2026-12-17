@@ -342,6 +342,14 @@
     submit.disabled = true;
     submit.classList.add('is-loading');
     submit.querySelector('.label').textContent = '送出中…';
+         const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdQcD3mGk9IUw8xBC9yf11rFd78sBa-fLe1Lb4Mu2rbIITCsw/formResponse';
+    const body = new URLSearchParams();
+    body.append('entry.662293589', $('#fName').value.trim());
+    body.append('entry.1235500641', partSel.value ? '第 ' + partSel.value + ' 部' : '');
+    body.append('entry.599444048', $('#fStand').value.trim());
+    if (fanVal) body.append('entry.1713865977', fanVal);
+    body.append('entry.248480334', msgEl.value.trim());
+    try { fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body }).catch(() => {}); } catch (err) {}
     setTimeout(() => {
       const name = $('#fName').value.trim();
       const part = partSel.value ? '第 ' + partSel.value + ' 部' : '尚未選擇';
